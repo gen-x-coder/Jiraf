@@ -1,4 +1,4 @@
-# Jiraf — Jira-mock voor flow-dashboards
+# Jiraf - Jira-mock voor flow-dashboards
 
 Jiraf is een lokale nep-Jira (REST API v2 en Agile 1.0) met synthetische, reproduceerbare data. Hij is bedoeld om flow-dashboards of andere programma's op je eigen laptop te testen, zonder echte Jira en zonder echte data:
 - **Radix ART** https://github.com/gen-x-coder/ART-Flow-Dashboard
