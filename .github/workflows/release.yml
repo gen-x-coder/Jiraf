@@ -1,0 +1,31 @@
+name: Release
+# Maak een release door een tag te pushen, bijvoorbeeld:  git tag v1.1.0 && git push origin v1.1.0
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Bouwen voor Windows, macOS en Linux
+        run: |
+          mkdir -p dist
+          for target in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64; do
+            os=${target%/*}; arch=${target#*/}; name=jiraf-${GITHUB_REF_NAME}-${os}-${arch}
+            ext=""; [ "$os" = windows ] && ext=".exe"
+            mkdir -p "build/$name"
+            GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "build/$name/jiraf$ext" .
+            cp README.md LICENSE "build/$name/"
+            (cd build && zip -qr "../dist/$name.zip" "$name")
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

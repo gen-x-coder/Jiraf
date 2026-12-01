@@ -1,0 +1,8 @@
+# Lokale configuratie en testpagina's (worden bij de eerste start aangemaakt)
+/jiraf.json
+/www/
+# Builds
+/jiraf
+/jiraf.exe
+/dist/
+*.zip

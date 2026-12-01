@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Radix ART op Jiraf</title>
+<style>body{margin:0;font-family:system-ui,sans-serif}#jiraf-note{padding:8px 14px;background:#fff7d6;border-bottom:1px solid #e9d68a;font-size:13px}</style></head>
+<body>
+<div id="jiraf-note">🦒 Jiraf-testpagina — synthetische data. Jira: <code id="jiraf-url"></code></div>
+<div id="radix-art-container"></div>
+<script>
+  // Zelfde opzet als de Confluence-pagina: radix-art.js laadt config.js uit dezelfde map.
+  window.RADIX_ART_PAGE_CONFIG = { requireConfig: true };
+</script>
+<script src="radix-art.js" onerror="document.getElementById('radix-art-container').innerHTML='<p style=&quot;padding:20px&quot;><b>radix-art.js ontbreekt.</b> Kopieer dist/radix-art.js naar de www-map van Jiraf en ververs deze pagina.</p>'"></script>
+<script>setTimeout(()=>{document.getElementById('jiraf-url').textContent=(window.RADIX_ART_CONFIG||{}).jiraUrl||'(config nog niet geladen)';},1500);</script>
+</body></html>

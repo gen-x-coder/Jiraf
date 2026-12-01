@@ -1,0 +1,123 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "contextPath": "",
+    "auth": "open",
+    "password": "jiraf",
+    "corsOrigins": ["http://localhost:8081", "http://127.0.0.1:8081"],
+    "staticDir": "www",
+    "staticPort": 8081,
+    "searchMaxResults": 1000,
+    "changelogEmbedMax": 0,
+    "sprintFormat": "greenhopper",
+    "parentIncludesEpic": false,
+    "timeZone": "Europe/Amsterdam",
+    "user": { "name": "jiraf", "key": "JIRAUSER10000", "displayName": "Jiraf Testgebruiker", "email": "jiraf@example.invalid" }
+  },
+  "faults": {
+    "latencyMs": 0,
+    "jitterMs": 0,
+    "rate429Every": 0,
+    "retryAfterSec": 2,
+    "force401": false,
+    "htmlLogin": false,
+    "ssoRedirect": false,
+    "error500Rate": 0,
+    "hangPaths": ""
+  },
+  "generator": {
+    "seed": 42,
+    "now": "",
+    "pisBack": 6,
+    "pisForward": 2,
+    "piNamePattern": "PI {yyyy} Q{q}",
+    "sprintsPerPI": 6,
+    "sprintNamePatterns": [
+      "{yyyy} Q{q} - Sprint {s}",
+      "ART {yyyy} Q{q} S{s}",
+      "S{s}Q{q}{yy}",
+      "Sprint {seq} (S{s}/Q{q}/{yy})",
+      "{yy}Q{q}-{s}",
+      "Team {team} Sprint {seq}"
+    ],
+    "teamNamePool": ["Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima"],
+    "storyPoints": [1, 2, 3, 5, 8, 13],
+    "bugsPerTeamPerSprint": 1.5,
+    "subtasksPerStory": 0.4,
+    "featuresPerProject": 4,
+    "users": 20
+  },
+  "quality": {
+    "deliverInPIRate": 0.6,
+    "carryOverRate": 0.6,
+    "rejectRate": 0.05,
+    "reopenRate": 0.04,
+    "lateAddRate": 0.12,
+    "commitmentEmptyRate": 0.05,
+    "commitmentChangeRate": 0.06,
+    "outOfScopeRate": 0.04,
+    "implementationStuckRate": 0.08,
+    "resolutionlessDoneRate": 0.03,
+    "orphanStoryRate": 0.1,
+    "linkRate": 0.25,
+    "crossProjectLinkRate": 0.3,
+    "missingDevStartRate": 0.05,
+    "subSecondTimestamps": false,
+    "piDateShiftDays": { "ZUID": 0 }
+  },
+  "statuses": [
+    { "id": "1", "name": "Open", "category": "new" },
+    { "id": "10000", "name": "To Do", "category": "new" },
+    { "id": "10001", "name": "Preparation", "category": "indeterminate" },
+    { "id": "10002", "name": "Development", "category": "indeterminate" },
+    { "id": "3", "name": "In Progress", "category": "indeterminate" },
+    { "id": "10003", "name": "Review", "category": "indeterminate" },
+    { "id": "10004", "name": "Implementatie", "category": "done" },
+    { "id": "10005", "name": "Gesloten", "category": "done" },
+    { "id": "10006", "name": "Done", "category": "done" },
+    { "id": "10007", "name": "Afgewezen", "category": "done" }
+  ],
+  "resolutions": [
+    { "id": "10000", "name": "Opgelost" },
+    { "id": "10001", "name": "Won't Do" },
+    { "id": "10002", "name": "Duplicate" }
+  ],
+  "workflows": {
+    "epic": ["Open", "Preparation", "Development", "Implementatie", "Gesloten"],
+    "story": ["To Do", "In Progress", "Review", "Done"],
+    "feature": ["Open", "Development", "Gesloten"],
+    "activeStatuses": ["Development", "In Progress", "Review"],
+    "rejectStatus": "Afgewezen",
+    "rejectResolution": "Won't Do",
+    "doneResolution": "Opgelost"
+  },
+  "projects": [
+    { "key": "NRD1", "name": "Noord Platform", "category": "ART Noord", "teams": 3, "epicsPerPI": 8, "storiesPerEpic": [3, 8],
+      "components": ["Gedeeld: Recht", "Gedeeld: Klant"], "labels": ["BC"], "teamComponentPrefix": "T " },
+    { "key": "NRD2", "name": "Noord Portalen", "category": "ART Noord", "teams": 2, "epicsPerPI": 6, "storiesPerEpic": [2, 6],
+      "components": ["Gedeeld: Klant"], "labels": ["BC"], "teamComponentPrefix": "T " },
+    { "key": "ZUID", "name": "Zuid Keten", "category": "ART Zuid", "teams": 4, "epicsPerPI": 10, "storiesPerEpic": [3, 8],
+      "components": ["Gedeeld: Recht"], "labels": [], "teamComponentPrefix": "T " }
+  ],
+  "customFields": [
+    { "id": "customfield_12500", "name": "PI objective status", "type": "option", "role": "commitment", "issueTypes": ["Epic"],
+      "options": [
+        { "id": "10300", "value": "Committed", "weight": 6, "class": "committed" },
+        { "id": "10301", "value": "Uncommitted", "weight": 3, "class": "uncommitted" },
+        { "id": "10302", "value": "Out of Scope", "weight": 0, "class": "outOfScope" },
+        { "id": "10303", "value": "Stretch", "weight": 0.3, "class": "other" }
+      ] },
+    { "id": "customfield_11300", "name": "Parent Link", "type": "issuekey", "role": "parentLink", "format": "advancedRoadmaps", "issueTypes": ["Epic"] },
+    { "id": "customfield_11304", "name": "Team (Zuid)", "type": "option", "role": "team", "format": "option", "projects": ["ZUID"] },
+    { "id": "customfield_10012", "name": "Team", "type": "option", "role": "team", "format": "option", "issueTypes": ["Epic", "Story", "Bug", "Task", "Sub-task"] },
+    { "id": "customfield_10004", "name": "Sprint", "type": "sprint", "role": "sprint", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_10020", "name": "Sprint (oud)", "type": "sprint", "role": "sprint", "issueTypes": ["Story", "Bug", "Task"], "fillRate": 0.2 },
+    { "id": "customfield_13303", "name": "Sprint (legacy)", "type": "string", "role": "sprintLegacy", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_10002", "name": "Story Points", "type": "number", "role": "storyPoints", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_13300", "name": "Dev Start", "type": "datetime", "role": "devStart", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_13302", "name": "Dev End (eerste)", "type": "datetime", "role": "devEndFirst", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_13301", "name": "Dev End (laatste)", "type": "datetime", "role": "devEndLast", "issueTypes": ["Story", "Bug", "Task"] },
+    { "id": "customfield_10005", "name": "Epic Link", "type": "issuekey", "role": "epicLink", "issueTypes": ["Story", "Bug", "Task"] }
+  ]
+}

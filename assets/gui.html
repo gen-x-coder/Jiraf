@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jiraf — Jira-mock</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#dfe3e8;--ink:#172b4d;--muted:#5e6c84;--accent:#0b5cad;--ok:#1f845a;--bad:#c9372c;--warn:#a05a00}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#0b2545;color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;letter-spacing:.5px}header small{color:#b8c7dc}
+header .sp{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.danger{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+header button{border-color:#2e4a6e;background:#13355f;color:#fff}header button.primary{background:#2f80ed;border-color:#2f80ed}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:4;overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;background:none;white-space:nowrap}
+nav button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+main{padding:20px;max-width:1400px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px}.hint{color:var(--muted);font-size:12.5px;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+label.inline{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;width:100%}
+input[type=checkbox]{width:auto}textarea{min-height:60px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc;position:sticky;top:0}
+td input,td select{min-width:60px}td select{min-width:120px}#t-cf [data-f=id]{min-width:175px}#t-cf [data-f=name],#t-proj [data-f=name],#t-proj [data-f=category]{min-width:150px}#t-cf [data-f=issueTypes],#t-proj [data-f=teamNames],#t-proj [data-f=components]{min-width:170px}.mm{display:flex;gap:4px}td textarea{min-width:220px;min-height:54px}
+.tablewrap{overflow-x:auto}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;background:#e9f2ff;color:var(--accent);font-size:12px;margin:0 4px 4px 0}
+#msg{position:fixed;right:20px;bottom:20px;max-width:520px;padding:10px 14px;border-radius:8px;background:#0b2545;color:#fff;display:none;z-index:9;box-shadow:0 6px 20px #0003}
+#msg.err{background:var(--bad)}
+.stat{display:flex;gap:24px;flex-wrap:wrap}.stat div{min-width:110px}.stat b{display:block;font-size:22px}
+.s2xx{color:var(--ok)}.s4xx{color:var(--warn)}.s5xx{color:var(--bad)}
+pre{background:#0f1c2e;color:#d7e3f4;padding:12px;border-radius:8px;overflow:auto;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦒 JIRAF</h1><small id="ver">Jira-mock voor flow-dashboards</small>
+  <span class="sp"></span>
+  <button id="b-reload" title="Configuratiebestand opnieuw inlezen">Herladen uit bestand</button>
+  <button id="b-apply" title="Nieuwe data genereren zonder op te slaan">Toepassen</button>
+  <button id="b-save" class="primary" title="Nieuwe data genereren en jiraf.json overschrijven">Toepassen en opslaan</button>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+
+<section data-tab="Overzicht">
+  <div class="card"><h2>Gegenereerde data</h2><div class="stat" id="stat"></div>
+    <div class="hint" id="pis"></div>
+    <div class="tablewrap"><table id="t-stats"></table></div></div>
+  <div class="card"><h2>Koppelen</h2>
+    <p>Jira-basis-URL: <code id="jurl"></code> · test: <a id="lmyself" target="_blank">/rest/api/2/myself</a> · <a id="lsearch" target="_blank">voorbeeldzoekopdracht</a></p>
+    <p><b>Radix ART</b> — passende configuratie: <a href="/jiraf/radix-config.js" target="_blank">/jiraf/radix-config.js</a>.
+      Zet <code>radix-art.js</code> in de map <code id="sdir"></code> en open <a href="/www/radix.html" target="_blank">/www/radix.html</a> (zelfde origin)
+      of <a id="lradix2" target="_blank">dezelfde pagina via de tweede poort</a> (ander origin, test CORS).</p>
+    <p><b>Radix Scrum</b> — kopieer de inhoud van <code>radix/</code> naar <code>www/scrum/</code> en open <a href="/www/scrum.html" target="_blank">/www/scrum.html</a>.
+      Zoek op een projectsleutel en kies een teambord (één bord per team).</p>
+    <p><b>ART-Flow-Dashboard</b> — genereer de snippet met Jira-URL <code id="jurl2"></code>, plak die in <code>www/artflow.html</code> en open <a href="/www/artflow.html" target="_blank">/www/artflow.html</a>.</p>
+    <p class="hint">Alles is synthetische data. Jiraf is alleen-lezen: alleen GET-verzoeken (en POST /search) worden ondersteund.</p></div>
+</section>
+
+<section data-tab="Algemeen">
+  <div class="card"><h2>Tijd en PI's</h2><div class="grid">
+    <label>Seed (zelfde seed = zelfde data)<input type="number" data-p="generator.seed"></label>
+    <label>Vaste 'nu'-datum (leeg = echte tijd)<input data-p="generator.now" placeholder="2026-11-26"></label>
+    <label>PI's terug in de tijd<input type="number" min="0" max="20" data-p="generator.pisBack"></label>
+    <label>PI's vooruit<input type="number" min="0" max="8" data-p="generator.pisForward"></label>
+    <label>Naampatroon PI-versie<input data-p="generator.piNamePattern"></label>
+    <label>Sprints per PI<input type="number" min="1" max="13" data-p="generator.sprintsPerPI"></label>
+  </div><p class="hint">Tokens: <code>{yyyy}</code> <code>{yy}</code> <code>{q}</code>; in sprintnamen ook <code>{s}</code> (sprint in PI), <code>{seq}</code> (doorlopend) en <code>{team}</code>. PI's volgen kalenderkwartalen.</p></div>
+  <div class="card"><h2>Werk en mensen</h2><div class="grid">
+    <label>Bugs per team per sprint<input type="number" step="0.1" min="0" data-p="generator.bugsPerTeamPerSprint"></label>
+    <label>Sub-tasks per story<input type="number" step="0.1" min="0" data-p="generator.subtasksPerStory"></label>
+    <label>Features per project (Parent Link)<input type="number" min="0" data-p="generator.featuresPerProject"></label>
+    <label>Aantal gebruikers<input type="number" min="1" data-p="generator.users"></label>
+    <label>Story points (komma)<input data-p="generator.storyPoints" data-list="num"></label>
+  </div></div>
+  <div class="card"><h2>Sprintnamen en teamnamen</h2><div class="grid" style="grid-template-columns:1fr 1fr">
+    <label>Sprintnaampatronen (één per regel, per team roulerend)<textarea rows="7" data-p="generator.sprintNamePatterns" data-list="lines"></textarea></label>
+    <label>Teamnamenpool (één per regel)<textarea rows="7" data-p="generator.teamNamePool" data-list="lines"></textarea></label>
+  </div><p class="hint">Gebruik afwijkende patronen (zoals <code>Team {team} Sprint {seq}</code>) om de sprint-cadansparser en de diagnostiek van het ART-Flow-Dashboard te testen.</p></div>
+</section>
+
+<section data-tab="Projecten & teams">
+  <div class="card"><h2>Projecten</h2>
+    <p class="hint">Categorie = ART (Radix-ARTs en JQL <code>category = "…"</code>). Teams krijgen een board, sprints, een teamveld-optie en optioneel een component <code>&lt;prefix&gt;&lt;teamnaam&gt;</code>.
+      PI-verschuiving (dagen) verschuift de PI-versiedatums van dat project om conflicterende PI-datums te testen.</p>
+    <div class="tablewrap"><table id="t-proj"></table></div>
+    <p class="row"><button id="add-proj">+ Project</button></p></div>
+</section>
+
+<section data-tab="Custom fields">
+  <div class="card"><h2>Custom fields</h2>
+    <p class="hint">De <b>rol</b> bepaalt hoe Jiraf het veld vult. <b>commitment</b>: optieveld met historie (klasse committed / uncommitted / outOfScope / other).
+      <b>team</b>: teamnaam (formaat option, string of array). <b>sprint</b>: sprintlijst (formaat bij Server &amp; fouten). <b>epicLink</b>/<b>parentLink</b>: sleutel van Epic/Feature
+      (parentLink-formaat: string, object of advancedRoadmaps). <b>devStart/devEndFirst/devEndLast</b>: afgeleid uit de statushistorie. <b>random</b>: vrij veld (type option, string, number, date, datetime, labels).
+      Opties: één per regel, <code>id | waarde | gewicht | klasse</code>. Issuetypes en projecten: kommagescheiden, leeg = alle. Vulgraad 0..1, leeg = altijd.</p>
+    <div class="tablewrap"><table id="t-cf"></table></div>
+    <p class="row"><button id="add-cf">+ Custom field</button></p></div>
+</section>
+
+<section data-tab="Workflow & statussen">
+  <div class="card"><h2>Statussen</h2><div class="tablewrap"><table id="t-st"></table></div><p class="row"><button id="add-st">+ Status</button></p></div>
+  <div class="card"><h2>Workflows</h2><div class="grid">
+    <label>Epic (volgorde, komma; laatste = afgerond)<input data-p="workflows.epic" data-list="comma"></label>
+    <label>Story/Bug/Task<input data-p="workflows.story" data-list="comma"></label>
+    <label>Feature<input data-p="workflows.feature" data-list="comma"></label>
+    <label>Actieve statussen (voor Dev Start)<input data-p="workflows.activeStatuses" data-list="comma"></label>
+    <label>Afwijsstatus<input data-p="workflows.rejectStatus"></label>
+    <label>Afwijs-resolution<input data-p="workflows.rejectResolution"></label>
+    <label>Gereed-resolution<input data-p="workflows.doneResolution"></label>
+    <label>Resolutions (id=naam, komma)<input id="resolutions"></label>
+  </div></div>
+</section>
+
+<section data-tab="Datakwaliteit">
+  <div class="card"><h2>Verloop en ruis (kansen 0..1)</h2><div class="grid" id="quality"></div>
+    <label class="inline" style="margin-top:10px"><input type="checkbox" data-p="quality.subSecondTimestamps"> Tijdstempels met milliseconden (precisietest)</label></div>
+</section>
+
+<section data-tab="Server & fouten">
+  <div class="card"><h2>Server</h2><div class="grid">
+    <label>Host (127.0.0.1 = alleen deze laptop)<input data-p="server.host"></label>
+    <label>Poort (herstart nodig)<input type="number" data-p="server.port"></label>
+    <label>Contextpad (bv. /jira)<input data-p="server.contextPath"></label>
+    <label>Authenticatie<select data-p="server.auth"><option value="open">open (altijd ingelogd)</option><option value="cookie">cookie (via /login.jsp)</option><option value="basic">basic of cookie</option></select></label>
+    <label>Wachtwoord (basic)<input data-p="server.password"></label>
+    <label>CORS-origins (komma, * = alles)<input data-p="server.corsOrigins" data-list="comma"></label>
+    <label>Map met statische pagina's<input data-p="server.staticDir"></label>
+    <label>Tweede poort voor die map (0 = uit, herstart nodig)<input type="number" data-p="server.staticPort"></label>
+    <label>Max. resultaten per zoekpagina<input type="number" data-p="server.searchMaxResults"></label>
+    <label>Max. changelog bij expand (0 = alles, DC)<input type="number" data-p="server.changelogEmbedMax"></label>
+    <label>Sprintformaat<select data-p="server.sprintFormat"><option value="greenhopper">greenhopper-string (Server/DC)</option><option value="object">object (Cloud)</option></select></label>
+    <label>Tijdzone<input data-p="server.timeZone"></label>
+    <label>Gebruikersnaam<input data-p="server.user.name"></label>
+    <label>Weergavenaam<input data-p="server.user.displayName"></label>
+  </div>
+  <label class="inline" style="margin-top:10px"><input type="checkbox" data-p="server.parentIncludesEpic"> JQL <code>parent = EPIC-1</code> vindt ook de stories van die Epic (Cloud-gedrag)</label></div>
+  <div class="card"><h2>Foutsimulatie (direct actief, zonder nieuwe data)</h2><div class="grid">
+    <label>Vertraging (ms)<input type="number" min="0" data-p="faults.latencyMs"></label>
+    <label>Extra willekeurige vertraging (ms)<input type="number" min="0" data-p="faults.jitterMs"></label>
+    <label>Elke N-de call een 429 (0 = uit)<input type="number" min="0" data-p="faults.rate429Every"></label>
+    <label>Retry-After (s)<input type="number" min="0" data-p="faults.retryAfterSec"></label>
+    <label>Kans op HTTP 500 (0..1)<input type="number" step="0.01" min="0" max="1" data-p="faults.error500Rate"></label>
+    <label>Paden die 90 s blijven hangen (regex)<input data-p="faults.hangPaths" placeholder="/changelog$"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label class="inline"><input type="checkbox" data-p="faults.force401"> Altijd 401</label>
+    <label class="inline"><input type="checkbox" data-p="faults.ssoRedirect"> SSO-redirect (302 naar login)</label>
+    <label class="inline"><input type="checkbox" data-p="faults.htmlLogin"> HTML-loginpagina met 200</label>
+  </div>
+  <p class="row"><button id="b-faults" class="primary">Foutsimulatie nu toepassen</button><button id="b-faults-off">Alles uit</button>
+    <a href="/login.jsp" target="_blank">Loginpagina</a> · <a href="/logout" target="_blank">Uitloggen</a></p></div>
+</section>
+
+<section data-tab="JSON">
+  <div class="card"><h2>Volledige configuratie</h2><p class="hint">Voor alles wat niet in de formulieren staat. "JSON toepassen" genereert direct nieuwe data; met "Toepassen en opslaan" bovenaan schrijf je ook het bestand.</p>
+    <textarea id="json" rows="30" spellcheck="false"></textarea>
+    <p class="row"><button id="b-json" class="primary">JSON toepassen</button><button id="b-json-refresh">JSON verversen vanuit formulieren</button><button id="b-default" class="danger">Standaardconfiguratie laden (niet opgeslagen)</button></p></div>
+</section>
+
+<section data-tab="Verkeer">
+  <div class="card"><h2>Laatste verzoeken</h2><p class="row"><label class="inline"><input type="checkbox" id="live" checked> Live verversen</label><button id="b-clear">Wissen</button></p>
+    <div class="tablewrap"><table id="t-log"></table></div></div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg=null;
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const k=p.split('.');let a=o;for(const x of k.slice(0,-1))a=a[x]??=( {});a[k.at(-1)]=v;};
+function msg(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':'';m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',err?9000:4000);}
+async function api(path,opt={}){const r=await fetch('/jiraf'+path,{headers:{'Content-Type':'application/json'},...opt});const j=await r.json().catch(()=>({error:'Geen JSON-antwoord'}));if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j;}
+
+// tabs
+const tabs=$$('section').map(s=>s.dataset.tab);
+$('#tabs').innerHTML=tabs.map((t,i)=>`<button role="tab" aria-selected="${i?'false':'true'}" data-t="${E(t)}">${E(t)}</button>`).join('');
+function show(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$$('section').forEach(s=>s.classList.toggle('on',s.dataset.tab===t));if(t==='Overzicht')stats();if(t==='JSON')$('#json').value=JSON.stringify(collect(),null,2);}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+
+// eenvoudige velden
+const listParse={comma:v=>v.split(',').map(x=>x.trim()).filter(Boolean),lines:v=>v.split('\n').map(x=>x.trim()).filter(Boolean),num:v=>v.split(',').map(x=>Number(x.trim())).filter(x=>!isNaN(x))};
+function fillSimple(){for(const el of $$('[data-p]')){const v=get(cfg,el.dataset.p);if(el.type==='checkbox')el.checked=!!v;else if(el.dataset.list)el.value=(v||[]).join(el.dataset.list==='lines'?'\n':', ');else el.value=v??'';}}
+function readSimple(c){for(const el of $$('[data-p]')){let v;if(el.type==='checkbox')v=el.checked;else if(el.dataset.list)v=listParse[el.dataset.list](el.value);else if(el.type==='number')v=el.value===''?0:Number(el.value);else v=el.value;set(c,el.dataset.p,v);}}
+
+// kwaliteit
+const qLabels={deliverInPIRate:'Epic binnen eigen PI geleverd',carryOverRate:'Anders: doorgeschoven naar volgende PI',rejectRate:'Epic afgewezen',reopenRate:'Heropend na afronden',lateAddRate:'Epic later aan PI toegevoegd',
+commitmentEmptyRate:'Commitment leeg',commitmentChangeRate:'Commitment wijzigt tijdens PI',outOfScopeRate:'Epic out of scope (versie eraf)',implementationStuckRate:'Blijft in voorlaatste status (bv. Implementatie)',
+resolutionlessDoneRate:'Afgerond zonder resolution',orphanStoryRate:'Losse stories zonder Epic',linkRate:'Epic heeft een link',crossProjectLinkRate:'Link naar ander project',missingDevStartRate:'Dev Start ontbreekt'};
+$('#quality').innerHTML=Object.entries(qLabels).map(([k,l])=>`<label>${E(l)}<input type="number" step="0.01" min="0" max="1" data-p="quality.${k}"></label>`).join('');
+
+// projecten
+function projRows(){const shift=cfg.quality.piDateShiftDays||{};$('#t-proj').innerHTML=`<tr><th>Sleutel</th><th>Naam</th><th>Categorie (ART)</th><th>Teams</th><th>Epics per PI</th><th>Stories/Epic min</th><th>max</th><th>Teamnamen (komma)</th><th>Gedeelde componenten</th><th>Labels</th><th>Teamcomponent-prefix</th><th>PI-verschuiving</th><th></th></tr>`+
+ cfg.projects.map((p,i)=>`<tr data-i="${i}"><td><input data-f="key" value="${E(p.key)}" size="7"></td><td><input data-f="name" value="${E(p.name)}"></td><td><input data-f="category" value="${E(p.category)}"></td>
+ <td><input type="number" min="1" max="50" data-f="teams" value="${p.teams}" style="width:70px"></td><td><input type="number" min="0" data-f="epicsPerPI" value="${p.epicsPerPI}" style="width:80px"></td>
+ <td><input type="number" min="0" data-f="smin" value="${p.storiesPerEpic[0]}" style="width:70px"></td><td><input type="number" min="0" data-f="smax" value="${p.storiesPerEpic[1]}" style="width:70px"></td>
+ <td><input data-f="teamNames" value="${E((p.teamNames||[]).join(', '))}"></td><td><input data-f="components" value="${E((p.components||[]).join(', '))}"></td><td><input data-f="labels" value="${E((p.labels||[]).join(', '))}"></td>
+ <td><input data-f="teamComponentPrefix" value="${E(p.teamComponentPrefix)}" style="width:80px"></td><td><input type="number" data-f="shift" value="${shift[p.key]||0}" style="width:70px"></td><td><button class="danger" data-del="${i}" title="Verwijderen">✕</button></td></tr>`).join('');}
+function readProj(c){c.quality.piDateShiftDays={};c.projects=$$('#t-proj tr[data-i]').map(tr=>{const v=f=>tr.querySelector(`[data-f="${f}"]`).value;const key=v('key').trim().toUpperCase();if(Number(v('shift')))c.quality.piDateShiftDays[key]=Number(v('shift'));
+ return {key,name:v('name'),category:v('category'),teams:Number(v('teams')),epicsPerPI:Number(v('epicsPerPI')),storiesPerEpic:[Number(v('smin')),Number(v('smax'))],teamNames:listParse.comma(v('teamNames')),components:listParse.comma(v('components')),labels:listParse.comma(v('labels')),teamComponentPrefix:v('teamComponentPrefix')};});}
+$('#t-proj').onclick=e=>{if(e.target.dataset.del){cfg=collect();cfg.projects.splice(+e.target.dataset.del,1);projRows();}};
+$('#add-proj').onclick=()=>{cfg=collect();const n=cfg.projects.length+1;cfg.projects.push({key:'PROJ'+n,name:'Project '+n,category:cfg.projects[0]?.category||'ART',teams:2,epicsPerPI:5,storiesPerEpic:[2,6],components:[],labels:[],teamComponentPrefix:'T '});projRows();};
+
+// custom fields
+const types=['option','string','number','date','datetime','sprint','issuekey','labels'],roles=['commitment','team','sprint','sprintLegacy','storyPoints','epicLink','parentLink','devStart','devEndFirst','devEndLast','random'];
+const sel=(arr,v,f)=>`<select data-f="${f}">${arr.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`;
+function cfRows(){$('#t-cf').innerHTML=`<tr><th>ID</th><th>Naam</th><th>Type</th><th>Rol</th><th>Formaat</th><th>Issuetypes</th><th>Projecten</th><th>Vulgraad</th><th>Min/max</th><th>Opties (id | waarde | gewicht | klasse)</th><th></th></tr>`+
+ cfg.customFields.map((f,i)=>`<tr data-i="${i}"><td><input data-f="id" value="${E(f.id)}" size="17"></td><td><input data-f="name" value="${E(f.name)}"></td><td>${sel(types,f.type,'type')}</td><td>${sel(roles,f.role,'role')}</td>
+ <td>${sel(['','option','string','array','object','advancedRoadmaps'],f.format||'','format')}</td><td><input data-f="issueTypes" value="${E((f.issueTypes||[]).join(', '))}"></td><td><input data-f="projects" value="${E((f.projects||[]).join(', '))}" style="width:90px"></td>
+ <td><input type="number" step="0.05" min="0" max="1" data-f="fillRate" value="${f.fillRate??''}" style="width:75px"></td><td><div class="mm"><input type="number" data-f="min" value="${f.min??''}" placeholder="min" style="width:70px"><input type="number" data-f="max" value="${f.max??''}" placeholder="max" style="width:70px"></div></td>
+ <td><textarea data-f="options">${E((f.options||[]).map(o=>[o.id,o.value,o.weight,o.class||''].join(' | ')).join('\n'))}</textarea></td><td><button class="danger" data-del="${i}" title="Verwijderen">✕</button></td></tr>`).join('');}
+function readCF(c){c.customFields=$$('#t-cf tr[data-i]').map(tr=>{const v=f=>tr.querySelector(`[data-f="${f}"]`).value;const o={id:v('id').trim(),name:v('name').trim(),type:v('type'),role:v('role')};
+ if(v('format'))o.format=v('format');const it=listParse.comma(v('issueTypes')),pr=listParse.comma(v('projects'));if(it.length)o.issueTypes=it;if(pr.length)o.projects=pr.map(x=>x.toUpperCase());
+ if(v('fillRate')!=='')o.fillRate=Number(v('fillRate'));if(v('min')!=='')o.min=Number(v('min'));if(v('max')!=='')o.max=Number(v('max'));
+ const opts=v('options').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]);if(opts.length)o.options=opts.map(a=>{const x={id:a[0],value:a[1]||a[0],weight:a[2]===undefined||a[2]===''?1:Number(a[2])};if(a[3])x.class=a[3];return x;});return o;});}
+$('#t-cf').onclick=e=>{if(e.target.dataset.del){cfg=collect();cfg.customFields.splice(+e.target.dataset.del,1);cfRows();}};
+$('#add-cf').onclick=()=>{cfg=collect();const used=new Set(cfg.customFields.map(f=>f.id));let n=19000;while(used.has('customfield_'+n))n++;cfg.customFields.push({id:'customfield_'+n,name:'Nieuw veld',type:'string',role:'random'});cfRows();};
+
+// statussen
+function stRows(){$('#t-st').innerHTML=`<tr><th>ID</th><th>Naam</th><th>Categorie</th><th></th></tr>`+cfg.statuses.map((s,i)=>`<tr data-i="${i}"><td><input data-f="id" value="${E(s.id)}" style="width:90px"></td><td><input data-f="name" value="${E(s.name)}"></td><td>${sel(['new','indeterminate','done'],s.category,'category')}</td><td><button class="danger" data-del="${i}">✕</button></td></tr>`).join('');}
+function readSt(c){c.statuses=$$('#t-st tr[data-i]').map(tr=>({id:tr.querySelector('[data-f=id]').value.trim(),name:tr.querySelector('[data-f=name]').value.trim(),category:tr.querySelector('[data-f=category]').value}));
+ c.resolutions=listParse.comma($('#resolutions').value).map(x=>{const [id,...n]=x.split('=');return {id:id.trim(),name:n.join('=').trim()};});}
+$('#t-st').onclick=e=>{if(e.target.dataset.del){cfg=collect();cfg.statuses.splice(+e.target.dataset.del,1);stRows();}};
+$('#add-st').onclick=()=>{cfg=collect();const used=new Set(cfg.statuses.map(s=>s.id));let n=10100;while(used.has(String(n)))n++;cfg.statuses.push({id:String(n),name:'Nieuwe status',category:'indeterminate'});stRows();};
+
+function render(){fillSimple();projRows();cfRows();stRows();$('#resolutions').value=cfg.resolutions.map(r=>r.id+'='+r.name).join(', ');}
+function collect(){const c=structuredClone(cfg);readSimple(c);readProj(c);readCF(c);readSt(c);return c;}
+
+async function load(){const j=await api('/api/config');cfg=j.config;$('#ver').textContent='v'+j.version+' · '+j.path;render();stats();}
+async function apply(c,save){for(const b of $$('header button,#b-json'))b.disabled=true;try{const j=await api('/api/config'+(save?'?save=1':''),{method:'PUT',body:JSON.stringify(c)});cfg=c;render();msg(j.message);stats();}catch(e){msg(e.message,true);}finally{for(const b of $$('header button,#b-json'))b.disabled=false;}}
+$('#b-apply').onclick=()=>apply(collect(),false);
+$('#b-save').onclick=()=>apply(collect(),true);
+$('#b-reload').onclick=async()=>{try{const j=await api('/api/reload',{method:'POST'});msg(j.message);await load();}catch(e){msg(e.message,true);}};
+$('#b-json').onclick=()=>{let c;try{c=JSON.parse($('#json').value);}catch(e){return msg('Ongeldige JSON: '+e.message,true);}apply(c,false);};
+$('#b-json-refresh').onclick=()=>$('#json').value=JSON.stringify(collect(),null,2);
+$('#b-default').onclick=async()=>{const r=await fetch('/jiraf/api/default');$('#json').value=JSON.stringify(await r.json(),null,2);msg('Standaardconfiguratie in het JSON-veld gezet; klik "JSON toepassen".');};
+async function faults(f){try{const j=await api('/api/faults',{method:'PUT',body:JSON.stringify(f)});cfg.faults=f;msg(j.message);}catch(e){msg(e.message,true);}}
+$('#b-faults').onclick=()=>faults(collect().faults);
+$('#b-faults-off').onclick=()=>{const f={latencyMs:0,jitterMs:0,rate429Every:0,retryAfterSec:cfg.faults.retryAfterSec||2,force401:false,htmlLogin:false,ssoRedirect:false,error500Rate:0,hangPaths:''};cfg.faults=f;fillSimple();faults(f);};
+
+async function stats(){try{const s=await api('/api/stats');const base=location.origin+(cfg?.server.contextPath||'');
+ $('#stat').innerHTML=[['Issues',s.issues],['Changelog-items',s.histories],['Teams',s.teams],['Sprints',s.sprints],['Nu',s.now.slice(0,16).replace('T',' ')]].map(([k,v])=>`<div>${k}<b>${E(v)}</b></div>`).join('');
+ $('#pis').innerHTML='PI-versies: '+s.pis.map(p=>`<span class="pill">${E(p)}</span>`).join('');
+ const types=[...new Set(s.projects.flatMap(p=>Object.keys(p.types)))].sort();
+ $('#t-stats').innerHTML=`<tr><th>Project</th><th>Categorie</th><th>Teams</th>${types.map(t=>`<th>${E(t)}</th>`).join('')}<th>Totaal</th><th>Afgerond</th></tr>`+s.projects.map(p=>`<tr><td><b>${E(p.project)}</b></td><td>${E(p.category)}</td><td>${p.teams}</td>${types.map(t=>`<td>${p.types[t]||0}</td>`).join('')}<td>${p.total}</td><td>${p.done}</td></tr>`).join('');
+ $('#jurl').textContent=$('#jurl2').textContent=base;$('#sdir').textContent=cfg?.server.staticDir||'www';
+ $('#lmyself').href=base+'/rest/api/2/myself';$('#lsearch').href=base+'/rest/api/2/search?maxResults=5&fields=summary,status&jql='+encodeURIComponent('issuetype = Epic ORDER BY key ASC');
+ const sp=cfg?.server.staticPort;$('#lradix2').href=sp?`${location.protocol}//${location.hostname}:${sp}/www/radix.html`:'#';$('#lradix2').textContent=sp?`poort ${sp}`:'(tweede poort staat uit)';
+}catch(e){msg(e.message,true);}}
+
+async function logs(){if(!$('#live').checked||!$('section[data-tab="Verkeer"]').classList.contains('on'))return;try{const l=await api('/api/log');
+ $('#t-log').innerHTML=`<tr><th>Tijd</th><th>Methode</th><th>Status</th><th>ms</th><th>Pad</th><th>Origin</th><th>Opmerking</th></tr>`+l.slice(-200).reverse().map(x=>`<tr><td class="mono">${E(x.time)}</td><td>${E(x.method)}</td><td class="s${String(x.status)[0]}xx"><b>${x.status}</b></td><td>${x.ms}</td><td class="mono" style="word-break:break-all">${E(x.path)}</td><td class="mono">${E(x.origin)}</td><td>${E(x.note)}</td></tr>`).join('');}catch{}}
+setInterval(logs,2000);
+$('#b-clear').onclick=async()=>{await api('/api/log',{method:'DELETE'});logs();};
+show('Overzicht');load().catch(e=>msg(e.message,true));
+</script>
+</body>
+</html>
