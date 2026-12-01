@@ -75,6 +75,8 @@ type Version struct {
 	ID             int
 	Name           string
 	Start, Release time.Time
+	NoStart        bool // versie heeft geen startdatum in Jira
+	NoRelease      bool // versie heeft geen releasedatum in Jira
 	Released       bool
 	Project        *Project
 	PI             int
@@ -317,6 +319,8 @@ func (g *gen) projects() {
 			g.verID++
 			v := &Version{ID: g.verID, Name: x.Name, Start: x.Start.AddDate(0, 0, shift), Release: x.End.AddDate(0, 0, shift), Project: p, PI: x.Index}
 			v.Released = v.Release.Before(s.now)
+			rel := x.Index - s.cfg.Generator.PIsBack
+			v.NoStart, v.NoRelease = containsInt(pc.PIWithoutStart, rel), containsInt(pc.PIWithoutRelease, rel)
 			p.Versions = append(p.Versions, v)
 		}
 		for _, n := range pc.Components {
@@ -1113,6 +1117,15 @@ func floorDiv(a, b int) int {
 	}
 	return q
 }
+func containsInt(l []int, x int) bool {
+	for _, v := range l {
+		if v == x {
+			return true
+		}
+	}
+	return false
+}
+
 func mod(a, b int) int { return ((a % b) + b) % b }
 
 func parseUserDate(v string, loc *time.Location) (time.Time, error) {

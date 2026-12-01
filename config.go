@@ -127,6 +127,9 @@ type ProjectCfg struct {
 	Components          []string `json:"components,omitempty"` // extra (gedeelde) componenten, willekeurig toegekend
 	Labels              []string `json:"labels,omitempty"`
 	TeamComponentPrefix string   `json:"teamComponentPrefix"` // bv. "T " → component "T Alpha"
+	// PI-versies zonder datums, als relatieve PI's: 0 = lopende PI, -1 = vorige, 1 = volgende.
+	PIWithoutStart   []int `json:"piWithoutStart,omitempty"`
+	PIWithoutRelease []int `json:"piWithoutRelease,omitempty"`
 }
 
 type FieldCfg struct {
@@ -286,6 +289,11 @@ func (c *Config) validate() error {
 		seen[p.Key] = true
 		if p.Teams < 1 || p.Teams > 50 {
 			add("project %s: teams moet 1..50 zijn", p.Key)
+		}
+		for _, rel := range append(append([]int{}, p.PIWithoutStart...), p.PIWithoutRelease...) {
+			if rel < -c.Generator.PIsBack || rel > c.Generator.PIsForward {
+				add("project %s: relatieve PI %d valt buiten -%d..%d (pisBack/pisForward)", p.Key, rel, c.Generator.PIsBack, c.Generator.PIsForward)
+			}
 		}
 		if p.EpicsPerPI < 0 || p.EpicsPerPI > 500 || p.StoriesPerEpic[0] < 0 || p.StoriesPerEpic[1] > 200 {
 			add("project %s: aantallen buiten bereik (epicsPerPI 0..500, storiesPerEpic 0..200)", p.Key)

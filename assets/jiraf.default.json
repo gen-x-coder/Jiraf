@@ -96,7 +96,8 @@
     { "key": "NRD1", "name": "Noord Platform", "category": "ART Noord", "teams": 3, "epicsPerPI": 8, "storiesPerEpic": [3, 8],
       "components": ["Gedeeld: Recht", "Gedeeld: Klant"], "labels": ["BC"], "teamComponentPrefix": "T " },
     { "key": "NRD2", "name": "Noord Portalen", "category": "ART Noord", "teams": 2, "epicsPerPI": 6, "storiesPerEpic": [2, 6],
-      "components": ["Gedeeld: Klant"], "labels": ["BC"], "teamComponentPrefix": "T " },
+      "components": ["Gedeeld: Klant"], "labels": ["BC"], "teamComponentPrefix": "T ",
+      "piWithoutStart": [2], "piWithoutRelease": [2] },
     { "key": "ZUID", "name": "Zuid Keten", "category": "ART Zuid", "teams": 4, "epicsPerPI": 10, "storiesPerEpic": [3, 8],
       "components": ["Gedeeld: Recht"], "labels": [], "teamComponentPrefix": "T " }
   ],

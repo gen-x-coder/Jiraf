@@ -263,3 +263,42 @@ func TestHTTP(t *testing.T) {
 		t.Fatal("cookie-auth met cookie werkt niet")
 	}
 }
+
+// PI-versies zonder datums: de velden ontbreken in het antwoord, zoals in Jira.
+func TestVersionsWithoutDates(t *testing.T) {
+	cfg, _ := parseConfig(defaultConfig)
+	cfg.Generator.Now = "2026-11-26T12:00:00"
+	for i := range cfg.Projects {
+		if cfg.Projects[i].Key == "ZUID" {
+			cfg.Projects[i].PIWithoutStart = []int{-1, 1}
+			cfg.Projects[i].PIWithoutRelease = []int{0, 1}
+		}
+	}
+	st, err := generate(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string][2]bool{}
+	for _, v := range st.projByKey["ZUID"].Versions {
+		m := st.versionJSON("", v)
+		_, hs := m["startDate"]
+		_, hr := m["releaseDate"]
+		got[v.Name] = [2]bool{hs, hr}
+	}
+	want := map[string][2]bool{"PI 2026 Q3": {false, true}, "PI 2026 Q4": {true, false}, "PI 2027 Q1": {false, false}, "PI 2026 Q2": {true, true}}
+	for name, w := range want {
+		if got[name] != w {
+			t.Fatalf("%s: start/release aanwezig = %v, verwacht %v", name, got[name], w)
+		}
+	}
+	// standaardconfig: NRD2 heeft een toekomstige PI (+2) zonder datums
+	def, _ := parseConfig(defaultConfig)
+	if p := def.Projects[1]; p.Key != "NRD2" || len(p.PIWithoutStart) != 1 || p.PIWithoutStart[0] != 2 {
+		t.Fatal("standaardconfig mist de datumloze toekomstige PI voor NRD2")
+	}
+	bad, _ := parseConfig(defaultConfig)
+	bad.Projects[0].PIWithoutStart = []int{9}
+	if bad.validate() == nil {
+		t.Fatal("relatieve PI buiten bereik niet geweigerd")
+	}
+}

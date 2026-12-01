@@ -269,9 +269,16 @@ func (s *Store) componentJSON(base string, c *Component) map[string]any {
 	return map[string]any{"self": base + "/rest/api/2/component/" + strconv.Itoa(c.ID), "id": strconv.Itoa(c.ID), "name": c.Name}
 }
 func (s *Store) versionJSON(base string, v *Version) map[string]any {
-	return map[string]any{"self": base + "/rest/api/2/version/" + strconv.Itoa(v.ID), "id": strconv.Itoa(v.ID), "name": v.Name, "description": "",
-		"archived": false, "released": v.Released, "startDate": v.Start.Format("2006-01-02"), "releaseDate": v.Release.Format("2006-01-02"),
-		"userStartDate": v.Start.Format("2/Jan/06"), "userReleaseDate": v.Release.Format("2/Jan/06"), "projectId": v.Project.ID}
+	// Zoals Jira: een ontbrekende datum betekent dat het veld helemaal niet in het antwoord staat.
+	m := map[string]any{"self": base + "/rest/api/2/version/" + strconv.Itoa(v.ID), "id": strconv.Itoa(v.ID), "name": v.Name, "description": "",
+		"archived": false, "released": v.Released, "projectId": v.Project.ID}
+	if !v.NoStart {
+		m["startDate"], m["userStartDate"] = v.Start.Format("2006-01-02"), v.Start.Format("2/Jan/06")
+	}
+	if !v.NoRelease {
+		m["releaseDate"], m["userReleaseDate"] = v.Release.Format("2006-01-02"), v.Release.Format("2/Jan/06")
+	}
+	return m
 }
 
 func (s *Store) refJSON(base string, i *Issue) map[string]any {

@@ -30,7 +30,7 @@ var guiHTML []byte
 //go:embed assets/jiraf.default.json
 var defaultConfig []byte
 
-const version = "1.1.0"
+const version = "1.2.0"
 
 type App struct {
 	mu     sync.RWMutex

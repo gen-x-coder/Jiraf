@@ -91,7 +91,8 @@ pre{background:#0f1c2e;color:#d7e3f4;padding:12px;border-radius:8px;overflow:aut
 <section data-tab="Projecten & teams">
   <div class="card"><h2>Projecten</h2>
     <p class="hint">Categorie = ART (Radix-ARTs en JQL <code>category = "…"</code>). Teams krijgen een board, sprints, een teamveld-optie en optioneel een component <code>&lt;prefix&gt;&lt;teamnaam&gt;</code>.
-      PI-verschuiving (dagen) verschuift de PI-versiedatums van dat project om conflicterende PI-datums te testen.</p>
+      PI-verschuiving (dagen) verschuift de PI-versiedatums van dat project om conflicterende PI-datums te testen.
+      <b>PI zonder start/release</b>: relatieve PI's (0 = lopende, -1 = vorige, 1 = volgende, kommagescheiden) waarvan de versie geen start- of releasedatum heeft. Zet een PI in beide kolommen voor een versie zonder datums.</p>
     <div class="tablewrap"><table id="t-proj"></table></div>
     <p class="row"><button id="add-proj">+ Project</button></p></div>
 </section>
@@ -200,14 +201,16 @@ resolutionlessDoneRate:'Afgerond zonder resolution',orphanStoryRate:'Losse stori
 $('#quality').innerHTML=Object.entries(qLabels).map(([k,l])=>`<label>${E(l)}<input type="number" step="0.01" min="0" max="1" data-p="quality.${k}"></label>`).join('');
 
 // projecten
-function projRows(){const shift=cfg.quality.piDateShiftDays||{};$('#t-proj').innerHTML=`<tr><th>Sleutel</th><th>Naam</th><th>Categorie (ART)</th><th>Teams</th><th>Epics per PI</th><th>Stories/Epic min</th><th>max</th><th>Teamnamen (komma)</th><th>Gedeelde componenten</th><th>Labels</th><th>Teamcomponent-prefix</th><th>PI-verschuiving</th><th></th></tr>`+
+function projRows(){const shift=cfg.quality.piDateShiftDays||{};$('#t-proj').innerHTML=`<tr><th>Sleutel</th><th>Naam</th><th>Categorie (ART)</th><th>Teams</th><th>Epics per PI</th><th>Stories/Epic min</th><th>max</th><th>Teamnamen (komma)</th><th>Gedeelde componenten</th><th>Labels</th><th>Teamcomponent-prefix</th><th>PI-verschuiving</th><th>PI zonder start</th><th>PI zonder release</th><th></th></tr>`+
  cfg.projects.map((p,i)=>`<tr data-i="${i}"><td><input data-f="key" value="${E(p.key)}" size="7"></td><td><input data-f="name" value="${E(p.name)}"></td><td><input data-f="category" value="${E(p.category)}"></td>
  <td><input type="number" min="1" max="50" data-f="teams" value="${p.teams}" style="width:70px"></td><td><input type="number" min="0" data-f="epicsPerPI" value="${p.epicsPerPI}" style="width:80px"></td>
  <td><input type="number" min="0" data-f="smin" value="${p.storiesPerEpic[0]}" style="width:70px"></td><td><input type="number" min="0" data-f="smax" value="${p.storiesPerEpic[1]}" style="width:70px"></td>
  <td><input data-f="teamNames" value="${E((p.teamNames||[]).join(', '))}"></td><td><input data-f="components" value="${E((p.components||[]).join(', '))}"></td><td><input data-f="labels" value="${E((p.labels||[]).join(', '))}"></td>
- <td><input data-f="teamComponentPrefix" value="${E(p.teamComponentPrefix)}" style="width:80px"></td><td><input type="number" data-f="shift" value="${shift[p.key]||0}" style="width:70px"></td><td><button class="danger" data-del="${i}" title="Verwijderen">✕</button></td></tr>`).join('');}
+ <td><input data-f="teamComponentPrefix" value="${E(p.teamComponentPrefix)}" style="width:80px"></td><td><input type="number" data-f="shift" value="${shift[p.key]||0}" style="width:70px"></td>
+ <td><input data-f="noStart" value="${E((p.piWithoutStart||[]).join(', '))}" placeholder="-2, 1" style="width:80px"></td><td><input data-f="noRelease" value="${E((p.piWithoutRelease||[]).join(', '))}" placeholder="1" style="width:80px"></td><td><button class="danger" data-del="${i}" title="Verwijderen">✕</button></td></tr>`).join('');}
 function readProj(c){c.quality.piDateShiftDays={};c.projects=$$('#t-proj tr[data-i]').map(tr=>{const v=f=>tr.querySelector(`[data-f="${f}"]`).value;const key=v('key').trim().toUpperCase();if(Number(v('shift')))c.quality.piDateShiftDays[key]=Number(v('shift'));
- return {key,name:v('name'),category:v('category'),teams:Number(v('teams')),epicsPerPI:Number(v('epicsPerPI')),storiesPerEpic:[Number(v('smin')),Number(v('smax'))],teamNames:listParse.comma(v('teamNames')),components:listParse.comma(v('components')),labels:listParse.comma(v('labels')),teamComponentPrefix:v('teamComponentPrefix')};});}
+ return {key,name:v('name'),category:v('category'),teams:Number(v('teams')),epicsPerPI:Number(v('epicsPerPI')),storiesPerEpic:[Number(v('smin')),Number(v('smax'))],teamNames:listParse.comma(v('teamNames')),components:listParse.comma(v('components')),labels:listParse.comma(v('labels')),teamComponentPrefix:v('teamComponentPrefix'),piWithoutStart:relList(v('noStart')),piWithoutRelease:relList(v('noRelease'))};});}
+const relList=t=>t.split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number).filter(Number.isInteger);
 $('#t-proj').onclick=e=>{if(e.target.dataset.del){cfg=collect();cfg.projects.splice(+e.target.dataset.del,1);projRows();}};
 $('#add-proj').onclick=()=>{cfg=collect();const n=cfg.projects.length+1;cfg.projects.push({key:'PROJ'+n,name:'Project '+n,category:cfg.projects[0]?.category||'ART',teams:2,epicsPerPI:5,storiesPerEpic:[2,6],components:[],labels:[],teamComponentPrefix:'T '});projRows();};
 
