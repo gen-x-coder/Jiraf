@@ -1,11 +1,8 @@
-# 🦒 Jiraf — Jira-mock voor flow-dashboards
+# Jiraf — Jira-mock voor flow-dashboards
 
-[![CI](https://github.com/gen-x-coder/jiraf/actions/workflows/ci.yml/badge.svg)](https://github.com/gen-x-coder/jiraf/actions/workflows/ci.yml)
-
-Jiraf is een lokale nep-Jira (REST API v2 en Agile 1.0) met synthetische, reproduceerbare data. Hij is bedoeld om flow-dashboards op je eigen laptop te testen, zonder echte Jira en zonder echte data:
-- **Radix ART**
-- **Radix Scrum**
-- het **ART-Flow-Dashboard**
+Jiraf is een lokale nep-Jira (REST API v2 en Agile 1.0) met synthetische, reproduceerbare data. Hij is bedoeld om flow-dashboards of andere programma's op je eigen laptop te testen, zonder echte Jira en zonder echte data:
+- **Radix ART** https://github.com/gen-x-coder/ART-Flow-Dashboard
+- **Radix Scrum** (https://github.com/gen-x-coder/Scrum-Flow-Dashboard)
 
 Het geheel is één Go-programma zonder externe packages, met een webGUI om alles in te stellen.
 
