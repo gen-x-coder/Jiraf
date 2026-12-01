@@ -1,11 +1,8 @@
-# 🦒 Jiraf — Jira-mock voor flow-dashboards
+# Jiraf - Jira-mock voor flow-dashboards
 
-[![CI](https://github.com/gen-x-coder/jiraf/actions/workflows/ci.yml/badge.svg)](https://github.com/gen-x-coder/jiraf/actions/workflows/ci.yml)
-
-Jiraf is een lokale nep-Jira (REST API v2 en Agile 1.0) met synthetische, reproduceerbare data. Hij is bedoeld om flow-dashboards op je eigen laptop te testen, zonder echte Jira en zonder echte data:
-- **Radix ART**
-- **Radix Scrum**
-- het **ART-Flow-Dashboard**
+Jiraf is een lokale nep-Jira (REST API v2 en Agile 1.0) met synthetische, reproduceerbare data. Hij is bedoeld om flow-dashboards of andere programma's op je eigen laptop te testen, zonder echte Jira en zonder echte data:
+- **Radix ART** https://github.com/gen-x-coder/ART-Flow-Dashboard
+- **Radix Scrum** (https://github.com/gen-x-coder/Scrum-Flow-Dashboard)
 
 Het geheel is één Go-programma zonder externe packages, met een webGUI om alles in te stellen.
 
@@ -65,7 +62,7 @@ Zolang er naast een dashboard geen eigen `config.js` staat, levert Jiraf er auto
 |---|---|
 | Overzicht | aantallen per project/type, PI-versies, koppellinks |
 | Algemeen | seed, vaste "nu"-datum, aantal PI's terug/vooruit, sprints per PI, sprint- en teamnamen, bugs, sub-tasks, Features, gebruikers |
-| Projecten & teams | projecten, categorie (ART), aantal teams, Epics per PI, stories per Epic, teamnamen, gedeelde componenten, labels, teamcomponent-prefix, PI-datumverschuiving (conflicttest), PI's zonder start- of releasedatum |
+| Projecten & teams | projecten, categorie (ART), aantal teams, Epics per PI, stories per Epic, teamnamen, gedeelde componenten, labels, teamcomponent-prefix, PI-datumverschuiving (conflicttest) |
 | Custom fields | ID, naam, type, rol, formaat, issuetypes, projecten, vulgraad, opties |
 | Workflow & statussen | statussen met categorie, workflows per issuetype, afwijs- en gereed-resolution |
 | Datakwaliteit | kansen op doorschuiven, afwijzen, heropenen, late toevoeging, lege of wijzigende commitment, out of scope, blijven hangen in Implementatie, gereed zonder resolution, links, ontbrekende Dev Start, milliseconden |
